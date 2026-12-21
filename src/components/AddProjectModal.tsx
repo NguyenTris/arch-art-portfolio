@@ -76,6 +76,7 @@ export function AddProjectModal({
     const [copiedId, setCopiedId] = useState<string | null>(null);
     const [isProcessingImage, setIsProcessingImage] = useState(false);
     const [errorMessage, setErrorMessage] = useState("");
+    const [failedPreviewUrl, setFailedPreviewUrl] = useState<string | null>(null);
 
     if (!isOpen) return null;
 
@@ -288,13 +289,19 @@ export function AddProjectModal({
                                 />
                             </label>
                         </div>
-                        {imageUrl && (
-                            <img
-                                src={imageUrl}
-                                alt="Preview"
-                                className="mt-2 h-24 w-full rounded border border-amber-100/15 object-cover"
-                            />
-                        )}
+                        {imageUrl &&
+                            (failedPreviewUrl === imageUrl ? (
+                                <p className="mt-2 rounded border border-dashed border-amber-200/30 bg-[#17100b] px-3 py-2 text-xs text-[#cbbda8]">
+                                    Không tải được ảnh xem trước từ đường dẫn này.
+                                </p>
+                            ) : (
+                                <img
+                                    src={imageUrl}
+                                    alt="Preview"
+                                    onError={() => setFailedPreviewUrl(imageUrl)}
+                                    className="mt-2 h-24 w-full rounded border border-amber-100/15 object-cover"
+                                />
+                            ))}
                     </div>
 
                     <div>

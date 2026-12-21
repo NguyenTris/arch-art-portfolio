@@ -194,7 +194,10 @@ export default function App() {
     setCurrentSpread((prev) => Math.min(prev, nextSpreadsCount - 1));
   };
 
-  const displayedPage = currentSpread === 0 ? 0 : Math.min(currentSpread * 2, totalPages);
+  const pageRangeText =
+    currentSpread === 0
+      ? "Bìa sách"
+      : `Trang ${currentSpread * 2 - 1}–${Math.min(currentSpread * 2, totalPages)} / ${totalPages}`;
   const spreadLabels = Array.from({ length: spreadsCount }, (_, idx) =>
     idx === 0 ? "Bìa" : String(idx).padStart(2, "0")
   );
@@ -230,10 +233,6 @@ export default function App() {
             >
               Kinh nghiệm
             </button>
-            <span className="opacity-35">•</span>
-            <a href={profile.cvUrl} download className="hover:text-white">
-              Tải CV
-            </a>
           </nav>
         </div>
 
@@ -324,9 +323,7 @@ export default function App() {
           </div>
 
           <span className="h-3.5 w-[1px] bg-amber-100/20" />
-          <span className="text-[#f4ead9]">
-            {currentSpread === 0 ? "Bìa sách" : `Trang ${displayedPage} / ${totalPages}`}
-          </span>
+          <span className="text-[#f4ead9]">{pageRangeText}</span>
           <span className="hidden h-3.5 w-[1px] bg-amber-100/20 sm:block" />
           <span className="hidden text-[#cfc0aa] sm:inline">
             Dùng mũi tên hoặc click để lật

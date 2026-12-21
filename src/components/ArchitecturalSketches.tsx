@@ -1,31 +1,38 @@
+import { useId, useState } from "react";
 import type { SketchPreset } from "../data/portfolioData";
 
 export function MuseumSketch({ className = "w-full h-full" }: { className?: string }) {
+    const uid = useId();
+    const skyWashId = `${uid}-skyWash`;
+    const grassWashId = `${uid}-grassWash`;
+    const wallLightId = `${uid}-wallLight`;
+    const wallShadeId = `${uid}-wallShade`;
+
     return (
         <svg viewBox="0 0 420 190" className={className} fill="none">
             <defs>
-                <linearGradient id="skyWash" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={skyWashId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#d7dede" stopOpacity="0.6" />
                     <stop offset="65%" stopColor="#ebe8df" stopOpacity="0.35" />
                     <stop offset="100%" stopColor="#f5f0e6" stopOpacity="0" />
                 </linearGradient>
-                <linearGradient id="grassWash" x1="0" y1="0" x2="1" y2="0">
+                <linearGradient id={grassWashId} x1="0" y1="0" x2="1" y2="0">
                     <stop offset="0%" stopColor="#c5ccb3" stopOpacity="0.55" />
                     <stop offset="100%" stopColor="#d8d0ba" stopOpacity="0.35" />
                 </linearGradient>
-                <linearGradient id="wallLight" x1="0" y1="0" x2="1" y2="1">
+                <linearGradient id={wallLightId} x1="0" y1="0" x2="1" y2="1">
                     <stop offset="0%" stopColor="#efeadf" />
                     <stop offset="100%" stopColor="#d7cfc0" />
                 </linearGradient>
-                <linearGradient id="wallShade" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id={wallShadeId} x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#a79f92" />
                     <stop offset="100%" stopColor="#857d71" />
                 </linearGradient>
             </defs>
 
             <rect width="420" height="190" fill="#f3efe6" />
-            <rect x="0" y="0" width="420" height="128" fill="url(#skyWash)" />
-            <path d="M0 135 Q120 124 270 134 T420 132 L420 190 L0 190 Z" fill="url(#grassWash)" />
+            <rect x="0" y="0" width="420" height="128" fill={`url(#${skyWashId})`} />
+            <path d="M0 135 Q120 124 270 134 T420 132 L420 190 L0 190 Z" fill={`url(#${grassWashId})`} />
 
             {/* Cây cối hậu cảnh màu nước nhẹ */}
             <g opacity="0.72">
@@ -35,8 +42,8 @@ export function MuseumSketch({ className = "w-full h-full" }: { className?: stri
             </g>
 
             {/* Khối nhà bảo tàng chính */}
-            <polygon points="78,94 198,62 198,136 78,136" fill="url(#wallLight)" stroke="#49423a" strokeWidth="1.2" />
-            <polygon points="198,62 288,80 288,136 198,136" fill="url(#wallShade)" stroke="#49423a" strokeWidth="1.2" />
+            <polygon points="78,94 198,62 198,136 78,136" fill={`url(#${wallLightId})`} stroke="#49423a" strokeWidth="1.2" />
+            <polygon points="198,62 288,80 288,136 198,136" fill={`url(#${wallShadeId})`} stroke="#49423a" strokeWidth="1.2" />
             {/* Khối phụ bên phải */}
             <polygon points="274,98 352,102 352,136 274,136" fill="#d9d1c2" stroke="#49423a" strokeWidth="1.1" />
             <polygon points="62,106 164,86 164,136 62,136" fill="#dfd7c8" stroke="#49423a" strokeWidth="1.1" />
@@ -235,13 +242,27 @@ export function ProjectVisual({
     title: string;
     fit?: "cover" | "contain";
 }) {
+    const [failedSrc, setFailedSrc] = useState<string | null>(null);
+
     if (image) {
+        if (failedSrc === image) {
+            return (
+                <div className="flex h-full min-h-[120px] w-full flex-col items-center justify-center rounded-[2px] border border-dashed border-[#b6a78f] bg-[#efe9dc] px-4 py-6 text-center text-[#6b5e4c]">
+                    <p className="text-xs font-medium text-[#4a4033]">
+                        Không tải được ảnh tác phẩm
+                    </p>
+                    <p className="mt-1 line-clamp-2 text-[11px] text-[#7a6b56]">{title}</p>
+                </div>
+            );
+        }
+
         if (fit === "contain") {
             return (
                 <img
                     src={image}
                     alt={title}
                     decoding="async"
+                    onError={() => setFailedSrc(image)}
                     className="h-auto max-h-[56vh] w-auto max-w-full rounded-[2px] object-contain shadow-sm"
                 />
             );
@@ -251,6 +272,7 @@ export function ProjectVisual({
                 src={image}
                 alt={title}
                 decoding="async"
+                onError={() => setFailedSrc(image)}
                 className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
         );
