@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-sans);
+  }
+}
+
+/* Bề mặt bàn gỗ thông sáng tự nhiên kiểu flat-lay */
+.wood-desk {
+  background-color: #cca982;
+  background-image:
+    radial-gradient(ellipse 92% 84% at 32% 24%,
+      rgba(255, 246, 232, 0.38) 0%,
+      rgba(235, 206, 174, 0.14) 44%,
+      rgba(130, 86, 48, 0.16) 86%,
+      rgba(88, 56, 30, 0.28) 100%),
+    repeating-linear-gradient(180deg,
+      rgba(148, 98, 56, 0.16) 0px,
+      rgba(232, 201, 166, 0.18) 6px,
+      rgba(128, 82, 46, 0.2) 11px,
+      rgba(240, 212, 180, 0.2) 19px,
+      rgba(164, 112, 68, 0.14) 26px,
+      rgba(224, 190, 152, 0.16) 35px),
+    linear-gradient(180deg, #d7b793 0%, #c9a178 34%, #cfa981 62%, #b8885c 100%);
+}
+
+/* Ánh sáng tự nhiên ban ngày dịu nhẹ từ góc trên trái */
+.lamp-beam {
+  background:
+    radial-gradient(ellipse 75% 68% at 18% 8%,
+      rgba(255, 252, 245, 0.38) 0%,
+      rgba(255, 245, 230, 0.14) 48%,
+      transparent 82%),
+    linear-gradient(125deg,
+      rgba(255, 250, 240, 0.2) 0%,
+      rgba(255, 244, 224, 0.04) 42%,
+      rgba(82, 52, 26, 0.14) 100%);
+}
+
+/* Độ cong & đổ bóng giấy trang trái */
+.page-left-surface {
+  background:
+    linear-gradient(90deg,
+      #d8cfbe 0%,
+      #ede6d9 3.5%,
+      #f6f1e8 14%,
+      #f4efe5 55%,
+      #eee7d9 82%,
+      #dfd6c4 93%,
+      #c1b6a2 98.5%,
+      #8b806e 100%);
+  box-shadow:
+    inset -18px 0 32px -12px rgba(42, 30, 18, 0.34),
+    inset 12px 0 18px -12px rgba(60, 44, 28, 0.16);
+}
+
+/* Độ cong & đổ bóng giấy trang phải */
+.page-right-surface {
+  background:
+    linear-gradient(270deg,
+      #d6ccba 0%,
+      #ebe4d6 3.5%,
+      #f5f0e6 14%,
+      #f3ede3 56%,
+      #ede6d8 83%,
+      #dcd2c0 93.5%,
+      #bcb19d 98.5%,
+      #827765 100%);
+  box-shadow:
+    inset 18px 0 32px -12px rgba(42, 30, 18, 0.32),
+    inset -10px 0 18px -12px rgba(60, 44, 28, 0.15);
+}
+
+/* Lớp vân giấy mỹ thuật rất nhẹ */
+.paper-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.22;
+  background-image: radial-gradient(rgba(82, 66, 48, 0.25) 0.55px, transparent 0.55px);
+  background-size: 5px 5px;
+}
+
+/* Xếp chồng mép giấy tạo độ dày cuốn sách */
+.page-stack-left {
+  background: repeating-linear-gradient(90deg,
+      #cfc5b3 0px,
+      #f2ece1 1px,
+      #cfc4b1 2px,
+      #e9e1d2 3px);
+  box-shadow: -3px 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.page-stack-right {
+  background: repeating-linear-gradient(90deg,
+      #d2c8b6 0px,
+      #f3ede2 1px,
+      #cabfa9 2px,
+      #e8dfd0 3px);
+  box-shadow: 4px 6px 16px rgba(0, 0, 0, 0.42);
+}
+
+/* Bìa da xanh rêu đậm */
+.book-cover-leather {
+  background:
+    radial-gradient(circle at 22% 16%, rgba(88, 108, 96, 0.26), transparent 54%),
+    linear-gradient(145deg, #213028 0%, #151f1a 52%, #0e1511 100%);
+  box-shadow:
+    inset 14px 0 26px rgba(0, 0, 0, 0.52),
+    inset -2px 0 6px rgba(255, 240, 210, 0.08),
+    24px 30px 44px rgba(0, 0, 0, 0.62);
+}
+
+/* Không gian 3D lật trang */
+.book-stage-perspective {
+  perspective: 2200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@keyframes flipForward {
+  0% {
+    transform: translateZ(4px) rotateY(0deg);
+  }
+
+  100% {
+    transform: translateZ(4px) rotateY(-180deg);
+  }
+}
+
+@keyframes flipBackward {
+  0% {
+    transform: translateZ(4px) rotateY(0deg);
+  }
+
+  100% {
+    transform: translateZ(4px) rotateY(180deg);
+  }
+}
+
+@keyframes flipShadowFade {
+  0% {
+    opacity: 0;
+  }
+
+  50% {
+    opacity: 0.14;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-flip-forward {
+  transform-origin: left center;
+  will-change: transform;
+  animation: flipForward 0.58s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+}
+
+.animate-flip-backward {
+  transform-origin: right center;
+  will-change: transform;
+  animation: flipBackward 0.58s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+}
+
+.flip-shadow-overlay {
+  animation: flipShadowFade 0.58s cubic-bezier(0.45, 0.05, 0.25, 1) forwards;
+}
+
+/* Scrollbar mảnh cho modal */
+.custom-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.custom-scroll::-webkit-scrollbar-thumb {
+  background: rgba(120, 96, 72, 0.45);
+  border-radius: 999px;
+}
