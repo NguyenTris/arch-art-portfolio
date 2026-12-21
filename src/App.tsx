@@ -76,6 +76,13 @@ export default function App() {
   const [activeProject, setActiveProject] = useState<ProjectItem | null>(null);
   const flipTimer = useRef<number | null>(null);
   const pendingTargetRef = useRef<number | null>(null);
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (activeProject) {
+      lightboxCloseRef.current?.focus();
+    }
+  }, [activeProject]);
 
   const completeFlip = useCallback(() => {
     const next = pendingTargetRef.current;
@@ -347,6 +354,9 @@ export default function App() {
           onClick={() => setActiveProject(null)}
         >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-lightbox-title"
             className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-xl border border-amber-200/25 bg-[#f4eee3] text-[#241e18] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
@@ -364,6 +374,7 @@ export default function App() {
                 fit="contain"
               />
               <button
+                ref={lightboxCloseRef}
                 type="button"
                 onClick={() => setActiveProject(null)}
                 className="absolute right-3 top-3 rounded-full bg-[#241b14]/80 p-1.5 text-[#f7f0e4] hover:bg-[#241b14]"
@@ -376,7 +387,10 @@ export default function App() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#7c6a54]">
                 {activeProject.category} • {activeProject.year}
               </p>
-              <h3 className="mt-1 font-serif text-2xl font-bold text-[#1e1812]">
+              <h3
+                id="project-lightbox-title"
+                className="mt-1 font-serif text-2xl font-bold text-[#1e1812]"
+              >
                 {activeProject.title}
               </h3>
               <p className="mt-2.5 text-sm leading-relaxed text-[#4f463a]">

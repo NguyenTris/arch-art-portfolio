@@ -180,12 +180,18 @@ export function AddProjectModal({
             onClick={onClose}
         >
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-project-modal-title"
                 className="custom-scroll max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-xl border border-amber-200/20 bg-[#231912] p-6 text-[#f5efe6] shadow-2xl"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="mb-4 flex items-center justify-between border-b border-amber-100/15 pb-3">
                     <div>
-                        <h2 className="font-serif text-xl font-semibold text-[#f7f0e4]">
+                        <h2
+                            id="add-project-modal-title"
+                            className="font-serif text-xl font-semibold text-[#f7f0e4]"
+                        >
                             Thêm tác phẩm / dự án mới
                         </h2>
                         <p className="mt-0.5 text-xs text-[#cbbda8]">
@@ -193,6 +199,7 @@ export function AddProjectModal({
                         </p>
                     </div>
                     <button
+                        type="button"
                         onClick={onClose}
                         className="rounded-full p-1.5 text-[#cbbda8] transition hover:bg-white/10 hover:text-white"
                         aria-label="Đóng"
@@ -203,8 +210,12 @@ export function AddProjectModal({
 
                 <form onSubmit={handleSubmit} className="space-y-3.5 text-sm">
                     <div>
-                        <label className="mb-1 block text-xs text-[#d6c6b0]">Tên dự án / bài mẫu *</label>
+                        <label htmlFor="project-title" className="mb-1 block text-xs text-[#d6c6b0]">
+                            Tên dự án / bài mẫu *
+                        </label>
                         <input
+                            id="project-title"
+                            autoFocus
                             required
                             value={title}
                             onChange={(e) => setTitle(e.target.value)}
@@ -215,8 +226,11 @@ export function AddProjectModal({
 
                     <div className="grid grid-cols-2 gap-3">
                         <div>
-                            <label className="mb-1 block text-xs text-[#d6c6b0]">Phân loại</label>
+                            <label htmlFor="project-category" className="mb-1 block text-xs text-[#d6c6b0]">
+                                Phân loại
+                            </label>
                             <select
+                                id="project-category"
                                 value={category}
                                 onChange={(e) => setCategory(e.target.value as ProjectCategory)}
                                 className="w-full rounded-lg border border-amber-100/20 bg-[#17100b] px-3 py-2 text-[#f5efe6] outline-none focus:border-amber-300/60"
@@ -229,8 +243,11 @@ export function AddProjectModal({
                             </select>
                         </div>
                         <div>
-                            <label className="mb-1 block text-xs text-[#d6c6b0]">Năm thực hiện</label>
+                            <label htmlFor="project-year" className="mb-1 block text-xs text-[#d6c6b0]">
+                                Năm thực hiện
+                            </label>
                             <input
+                                id="project-year"
                                 value={year}
                                 onChange={(e) => setYear(e.target.value)}
                                 placeholder="2026"
@@ -240,10 +257,11 @@ export function AddProjectModal({
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-xs text-[#d6c6b0]">
+                        <label htmlFor="project-tags" className="mb-1 block text-xs text-[#d6c6b0]">
                             Nhãn hiển thị (ngăn cách bởi dấu phẩy)
                         </label>
                         <input
+                            id="project-tags"
                             value={tagsText}
                             onChange={(e) => setTagsText(e.target.value)}
                             placeholder="Đồ án Kiến trúc, Giáo án mẫu"
@@ -252,11 +270,12 @@ export function AddProjectModal({
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-xs text-[#d6c6b0]">
+                        <label htmlFor="project-image-url" className="mb-1 block text-xs text-[#d6c6b0]">
                             Ảnh tác phẩm (link URL hoặc tải trực tiếp từ máy)
                         </label>
                         <div className="flex gap-2">
                             <input
+                                id="project-image-url"
                                 value={imageUrl.startsWith("data:") ? "" : imageUrl}
                                 onChange={(e) => setImageUrl(e.target.value)}
                                 placeholder="/images/bai-mau.jpg hoặc https://..."
@@ -305,8 +324,11 @@ export function AddProjectModal({
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-xs text-[#d6c6b0]">Mô tả ngắn</label>
+                        <label htmlFor="project-description" className="mb-1 block text-xs text-[#d6c6b0]">
+                            Mô tả ngắn
+                        </label>
                         <textarea
+                            id="project-description"
                             rows={2}
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
@@ -316,10 +338,11 @@ export function AddProjectModal({
                     </div>
 
                     <div>
-                        <label className="mb-1 block text-xs text-[#d6c6b0]">
+                        <label htmlFor="project-link" className="mb-1 block text-xs text-[#d6c6b0]">
                             Link chi tiết (Behance / Google Drive / tùy chọn)
                         </label>
                         <input
+                            id="project-link"
                             type="url"
                             value={link}
                             onChange={(e) => setLink(e.target.value)}
