@@ -246,6 +246,14 @@ const INTRO_IMAGES = [
     "/images/1797861871966_3046532503277055417_3046532503277055417_55d44d4fb3a448bcfefc2f73a9837d3f.jpg",
 ];
 
+type MobileFlipState = {
+    fromSpread: number;
+    fromSide: "left" | "right";
+    toSpread: number;
+    toSide: "left" | "right";
+    dir: "forward" | "backward";
+};
+
 export function BookPortfolio({
     projects,
     currentSpread,
@@ -265,6 +273,9 @@ export function BookPortfolio({
         spread: currentSpread,
         side: "right",
     });
+    const [mobileFlip, setMobileFlip] = useState<MobileFlipState | null>(null);
+    const mobileFlipRef = useRef<MobileFlipState | null>(null);
+    const mobileFlipTimerRef = useRef<number | null>(null);
 
     const isFlippingState = flipDir !== null && targetSpread !== null;
     const isFlippingRef = useRef(isFlippingState);
@@ -272,6 +283,14 @@ export function BookPortfolio({
     useEffect(() => {
         isFlippingRef.current = isFlippingState;
     }, [isFlippingState]);
+
+    useEffect(() => {
+        return () => {
+            if (mobileFlipTimerRef.current) {
+                window.clearTimeout(mobileFlipTimerRef.current);
+            }
+        };
+    }, []);
 
     useEffect(() => {
         const mq = window.matchMedia("(max-width: 767px)");
@@ -624,27 +643,67 @@ export function BookPortfolio({
     const canMobileNext =
         activeMobileSide === "left" || safeCurrent < spreads.length - 1;
 
+    const completeMobileFlip = () => {
+        const pending = mobileFlipRef.current;
+        if (!pending) return;
+        mobileFlipRef.current = null;
+        if (mobileFlipTimerRef.current) {
+            window.clearTimeout(mobileFlipTimerRef.current);
+            mobileFlipTimerRef.current = null;
+        }
+        setMobileFlip(null);
+        setMobileFocus({ spread: pending.toSpread, side: pending.toSide });
+        if (pending.toSpread !== safeCurrent) {
+            onFlipTo(pending.toSpread, true);
+        }
+    };
+
+    const startMobileFlip = (
+        toSpread: number,
+        toSide: "left" | "right",
+        dir: "forward" | "backward"
+    ) => {
+        if (mobileFlipRef.current || isFlipping) return;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reducedMotion) {
+            setMobileFocus({ spread: toSpread, side: toSide });
+            if (toSpread !== safeCurrent) onFlipTo(toSpread, true);
+            return;
+        }
+        const nextFlip: MobileFlipState = {
+            fromSpread: safeCurrent,
+            fromSide: activeMobileSide,
+            toSpread,
+            toSide,
+            dir,
+        };
+        mobileFlipRef.current = nextFlip;
+        setMobileFlip(nextFlip);
+        if (mobileFlipTimerRef.current) window.clearTimeout(mobileFlipTimerRef.current);
+        mobileFlipTimerRef.current = window.setTimeout(completeMobileFlip, 600);
+    };
+
     const goMobileNext = () => {
+        if (mobileFlip || isFlipping) return;
         if (activeMobileSide === "left") {
-            setMobileFocus({ spread: safeCurrent, side: "right" });
+            startMobileFlip(safeCurrent, "right", "forward");
             return;
         }
         if (safeCurrent < spreads.length - 1) {
             const next = safeCurrent + 1;
-            setMobileFocus({ spread: next, side: spreads[next].left ? "left" : "right" });
-            onFlipTo(next, true);
+            startMobileFlip(next, spreads[next].left ? "left" : "right", "forward");
         }
     };
 
     const goMobilePrev = () => {
+        if (mobileFlip || isFlipping) return;
         if (activeMobileSide === "right" && currentSpreadObj.left) {
-            setMobileFocus({ spread: safeCurrent, side: "left" });
+            startMobileFlip(safeCurrent, "left", "backward");
             return;
         }
         if (safeCurrent > 0) {
             const prev = safeCurrent - 1;
-            setMobileFocus({ spread: prev, side: "right" });
-            onFlipTo(prev, true);
+            startMobileFlip(prev, "right", "backward");
         }
     };
 
@@ -679,9 +738,53 @@ export function BookPortfolio({
     };
 
     if (isMobile) {
+        // Hỗ trợ cả lật trang nội bộ mobile lẫn nhảy trang từ Header / Footer
+        const externalFlip: MobileFlipState | null =
+            !mobileFlip && isFlipping && safeTarget !== null && flipDir !== null
+                ? {
+                      fromSpread: safeCurrent,
+                      fromSide: activeMobileSide,
+                      toSpread: safeTarget,
+                      toSide: spreads[safeTarget].isCover
+                          ? "right"
+                          : spreads[safeTarget].left
+                            ? "left"
+                            : "right",
+                      dir: flipDir,
+                  }
+                : null;
+        const activeFlip = mobileFlip ?? externalFlip;
+        const isMobileAnimating = activeFlip !== null;
+
+        const finishActiveFlip = () => {
+            if (mobileFlip) completeMobileFlip();
+            else onFlipEnd?.();
+        };
+
+        const renderMobileSurface = (spreadIdx: number, side: "left" | "right") => {
+            const sp = spreads[spreadIdx];
+            const isCover = Boolean(sp.isCover);
+            const content = side === "left" && sp.left ? sp.left : sp.right;
+            return { isCover, content };
+        };
+
+        const underlayTarget = activeFlip
+            ? activeFlip.dir === "forward"
+                ? { spread: activeFlip.toSpread, side: activeFlip.toSide }
+                : { spread: activeFlip.fromSpread, side: activeFlip.fromSide }
+            : { spread: safeCurrent, side: activeMobileSide };
+        const underlay = renderMobileSurface(underlayTarget.spread, underlayTarget.side);
+
+        const turningTarget = activeFlip
+            ? activeFlip.dir === "forward"
+                ? { spread: activeFlip.fromSpread, side: activeFlip.fromSide }
+                : { spread: activeFlip.toSpread, side: activeFlip.toSide }
+            : null;
+        const turning = turningTarget
+            ? renderMobileSurface(turningTarget.spread, turningTarget.side)
+            : null;
+
         const isCoverPage = Boolean(currentSpreadObj.isCover);
-        const pageContent =
-            activeMobileSide === "left" ? currentSpreadObj.left : currentSpreadObj.right;
 
         return (
             <div
@@ -689,25 +792,65 @@ export function BookPortfolio({
                 onTouchEnd={handleTouchEnd}
                 className="relative z-10 flex w-full flex-col items-center justify-center gap-3 px-4"
             >
-                <div
-                    onClick={(e) => {
-                        if (isInteractiveElement(e.target)) return;
-                        if (isCoverPage) goMobileNext();
-                    }}
-                    className={`relative h-[min(72dvh,600px)] w-[min(92vw,420px)] overflow-hidden rounded-[8px] shadow-2xl ${
-                        isCoverPage
-                            ? "book-cover-leather cursor-pointer border-l-[6px] border-[#0c130f]"
-                            : "page-right-surface paper-grain p-5"
-                    }`}
-                >
-                    {pageContent}
+                <div className="book-stage-perspective relative flex items-center justify-center">
+                    <div className="preserve-3d relative h-[min(72dvh,600px)] w-[min(92vw,420px)]">
+                        {/* Bóng đổ & độ dày xấp giấy mép phải */}
+                        <div
+                            style={{ transform: "translateZ(-2px)" }}
+                            className="pointer-events-none absolute -bottom-3 -left-1 -right-1 top-2 rounded-[10px] bg-black/45 blur-lg"
+                        />
+                        <div
+                            style={{ transform: "translateZ(-2px)" }}
+                            className={`page-stack-right pointer-events-none absolute bottom-1 right-[-5px] top-1 w-2 rounded-r-[4px] transition-opacity duration-300 ${
+                                underlay.isCover ? "opacity-0" : "opacity-100"
+                            }`}
+                        />
+
+                        {/* Trang nền bên dưới */}
+                        <div
+                            onClick={(e) => {
+                                if (isMobileAnimating || isInteractiveElement(e.target)) return;
+                                if (isCoverPage) goMobileNext();
+                            }}
+                            style={{ transform: "translateZ(0px)" }}
+                            className={`absolute inset-0 overflow-hidden rounded-[8px] shadow-2xl ${
+                                underlay.isCover
+                                    ? "book-cover-leather cursor-pointer border-l-[6px] border-[#0c130f]"
+                                    : "page-right-surface paper-grain p-5"
+                            }`}
+                        >
+                            {underlay.content}
+                        </div>
+
+                        {/* Lá trang đang lật 3D trên mobile */}
+                        {activeFlip && turning && (
+                            <div
+                                key={`m-${activeFlip.dir}-${activeFlip.fromSpread}-${activeFlip.fromSide}-${activeFlip.toSpread}-${activeFlip.toSide}`}
+                                onAnimationEnd={(e) => {
+                                    if (e.target === e.currentTarget) finishActiveFlip();
+                                }}
+                                className={`pointer-events-none absolute inset-0 overflow-hidden rounded-[8px] shadow-2xl ${
+                                    activeFlip.dir === "forward"
+                                        ? "animate-mobile-flip-forward"
+                                        : "animate-mobile-flip-backward"
+                                } ${
+                                    turning.isCover
+                                        ? "book-cover-leather border-l-[6px] border-[#0c130f]"
+                                        : "page-right-surface paper-grain p-5"
+                                }`}
+                            >
+                                {turning.content}
+                                <div className="flip-shadow-overlay pointer-events-none absolute inset-0 bg-[#1a120a]" />
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 <div className="flex w-[min(92vw,420px)] items-center justify-between gap-2 text-xs">
                     <button
                         type="button"
                         onClick={goMobilePrev}
-                        disabled={!canMobilePrev}
+                        disabled={!canMobilePrev || isMobileAnimating}
                         className="inline-flex items-center gap-1 rounded-full border border-[#f5e7d0]/30 bg-[#2d2118]/78 px-3.5 py-1.5 text-[#f7f0e4] shadow backdrop-blur-md transition hover:bg-[#3f2f23] disabled:opacity-40"
                     >
                         <ChevronLeft className="h-3.5 w-3.5" />
@@ -719,7 +862,7 @@ export function BookPortfolio({
                     <button
                         type="button"
                         onClick={goMobileNext}
-                        disabled={!canMobileNext}
+                        disabled={!canMobileNext || isMobileAnimating}
                         className="inline-flex items-center gap-1 rounded-full border border-[#f5e7d0]/30 bg-[#2d2118]/78 px-3.5 py-1.5 text-[#f7f0e4] shadow backdrop-blur-md transition hover:bg-[#3f2f23] disabled:opacity-40"
                     >
                         {isCoverPage ? "Mở sách" : "Trang sau"}
